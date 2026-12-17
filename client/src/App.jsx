@@ -1,4 +1,6 @@
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import Icon from './components/Icon';
 import { useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
 import AuthPage from './pages/AuthPage';
@@ -14,16 +16,54 @@ function Navigation() {
   const { items } = useCart();
   const copies = items.reduce((total, item) => total + item.quantity, 0);
   return (
-    <header className="site-header">
-      <div className="container header-content">
-        <Link className="brand" to="/books">Library Rentals</Link>
-        <nav aria-label="Main navigation">
-          <NavLink to="/books">Books</NavLink>
-          <NavLink to="/cart">Cart{copies > 0 && ' (' + copies + ')'}</NavLink>
-          <NavLink to="/orders">My Rentals</NavLink>
-          {session ? <button className="plain" onClick={logout}>Log out</button> : <NavLink to="/login">Log in</NavLink>}
-        </nav>
-      </div>
+    <aside className="sidebar">
+      <Link className="brand-mark" to="/books" aria-label="Library Rentals home"><Icon name="book" /></Link>
+      <nav className="side-nav" aria-label="Main navigation">
+        <NavLink to="/books" aria-label="Browse Books"><Icon name="browse" /><span>Browse</span></NavLink>
+        <NavLink to="/cart"><Icon name="cart" /><span>Cart{copies > 0 && ' (' + copies + ')'}</span></NavLink>
+        <NavLink to="/orders"><Icon name="rentals" /><span>My Rentals</span></NavLink>
+        {session ? (
+          <button className="nav-account" type="button" onClick={logout}><Icon name="logout" /><span>Log out</span></button>
+        ) : (
+          <NavLink className="nav-account" to="/login"><Icon name="account" /><span>Account</span></NavLink>
+        )}
+      </nav>
+    </aside>
+  );
+}
+
+function Header() {
+  const { session } = useAuth();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const currentQuery = pathname === '/books' ? new URLSearchParams(search).get('search') ?? '' : '';
+  const [draft, setDraft] = useState(currentQuery);
+  useEffect(() => setDraft(currentQuery), [currentQuery, pathname]);
+
+  function submitSearch(event) {
+    event.preventDefault();
+    const next = new URLSearchParams(pathname === '/books' ? search : '');
+    const phrase = draft.trim();
+    if (phrase) next.set('search', phrase);
+    else next.delete('search');
+    next.delete('page');
+    navigate({ pathname: '/books', search: next.toString() });
+  }
+
+  const initials = session?.user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('');
+
+  return (
+    <header className="site-header container">
+      <Link className="wordmark" to="/books">Library Rentals</Link>
+      <form className="header-search" role="search" onSubmit={submitSearch}>
+        <Icon name="search" />
+        <input aria-label="Search books" type="search" maxLength={100} value={draft}
+          placeholder="Title, author, or description" onChange={(event) => setDraft(event.target.value)} />
+        <button className="search-submit">Search</button>
+      </form>
+      {session ? (
+        <div className="header-account"><span className="initials" aria-hidden="true">{initials}</span><span>{session.user.name}</span></div>
+      ) : <Link className="button secondary header-login" to="/login">Log in</Link>}
     </header>
   );
 }
@@ -36,23 +76,26 @@ function RequireLogin({ children }) {
 
 function Library() {
   return (
-    <>
+    <div className="library-shell">
       <Navigation />
-      <main className="container">
-        <Routes>
-          <Route path="/" element={<Navigate to="/books" replace />} />
-          <Route path="/books" element={<BookCatalog />} />
-          <Route path="/books/:id" element={<BookDetails />} />
-          <Route path="/cart" element={<RentalCart />} />
-          <Route path="/checkout" element={<RequireLogin><Checkout /></RequireLogin>} />
-          <Route path="/orders" element={<RequireLogin><MyRentals /></RequireLogin>} />
-          <Route path="/orders/:id" element={<RequireLogin><OrderConfirmation /></RequireLogin>} />
-          <Route path="/login" element={<AuthPage key="login" />} />
-          <Route path="/register" element={<AuthPage key="register" register />} />
-          <Route path="*" element={<section className="empty-state"><h1>Page not found</h1><Link to="/books">Go to Books</Link></section>} />
-        </Routes>
-      </main>
-    </>
+      <div className="library-body">
+        <Header />
+        <main className="container">
+          <Routes>
+            <Route path="/" element={<Navigate to="/books" replace />} />
+            <Route path="/books" element={<BookCatalog />} />
+            <Route path="/books/:id" element={<BookDetails />} />
+            <Route path="/cart" element={<RentalCart />} />
+            <Route path="/checkout" element={<RequireLogin><Checkout /></RequireLogin>} />
+            <Route path="/orders" element={<RequireLogin><MyRentals /></RequireLogin>} />
+            <Route path="/orders/:id" element={<RequireLogin><OrderConfirmation /></RequireLogin>} />
+            <Route path="/login" element={<AuthPage key="login" />} />
+            <Route path="/register" element={<AuthPage key="register" register />} />
+            <Route path="*" element={<section className="empty-state"><h1>Page not found</h1><Link to="/books">Go to Books</Link></section>} />
+          </Routes>
+        </main>
+      </div>
+    </div>
   );
 }
 

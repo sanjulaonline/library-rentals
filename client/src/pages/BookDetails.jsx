@@ -24,8 +24,8 @@ function BookDetailContent({ book, rentalFee, rentalDays }) {
 
   return (
     <article className="book-detail">
-      <div className="detail-cover"><BookCover book={book} /></div>
-      <div>
+      <div className="detail-cover"><BookCover book={book} loading="eager" /></div>
+      <div className="detail-info">
         <p className="category">{book.category}</p>
         <h1>{book.title}</h1>
         <p className="detail-author">{book.author}</p>

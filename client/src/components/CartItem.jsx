@@ -26,6 +26,7 @@ export default function CartItem({ item, guestItem, rentalFee, canEdit = true })
         <div className="cart-cover"><BookCover book={book} /></div>
         <div>
           <h2>{book.title ? <Link to={'/books/' + book._id}>{book.title}</Link> : 'Unavailable book'}</h2>
+          {book.author && <p className="muted">{book.author}</p>}
           <p className="muted">{format}</p>
           {rentalFee !== undefined && <p>LKR {rentalFee * quantity}</p>}
         </div>

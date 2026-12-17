@@ -1,3 +1,5 @@
+import BookCover from './BookCover';
+
 const dateFormat = new Intl.DateTimeFormat('en-LK', { dateStyle: 'medium', timeZone: 'Asia/Colombo' });
 
 export default function OrderDetails({ order }) {
@@ -10,7 +12,10 @@ export default function OrderDetails({ order }) {
       <ul className="receipt-list">
         {order.items.map(({ book, title, format, quantity, rentalFee }) => (
           <li key={book + format}>
-            <div><strong>{title}</strong><p className="muted">{format} · Qty {quantity}</p></div>
+            <div className="receipt-book">
+              <div className="receipt-cover"><BookCover book={{ _id: book, title }} lookup /></div>
+              <div><strong>{title}</strong><p className="muted">{format} · Qty {quantity}</p></div>
+            </div>
             <strong>LKR {quantity * rentalFee}</strong>
           </li>
         ))}
