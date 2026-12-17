@@ -14,18 +14,23 @@ import RentalCart from './pages/RentalCart';
 function Navigation() {
   const { session, logout } = useAuth();
   const { items } = useCart();
+  const { pathname } = useLocation();
   const copies = items.reduce((total, item) => total + item.quantity, 0);
   return (
     <aside className="sidebar">
       <Link className="brand-mark" to="/books" aria-label="Library Rentals home"><Icon name="book" /></Link>
       <nav className="side-nav" aria-label="Main navigation">
         <NavLink to="/books" aria-label="Browse Books"><Icon name="browse" /><span>Browse</span></NavLink>
-        <NavLink to="/cart"><Icon name="cart" /><span>Cart{copies > 0 && ' (' + copies + ')'}</span></NavLink>
+        <NavLink to="/cart" className={pathname === '/checkout' ? 'active' : undefined}>
+          <Icon name="cart" /><span>Cart{copies > 0 && ' (' + copies + ')'}</span>
+        </NavLink>
         <NavLink to="/orders"><Icon name="rentals" /><span>My Rentals</span></NavLink>
         {session ? (
           <button className="nav-account" type="button" onClick={logout}><Icon name="logout" /><span>Log out</span></button>
         ) : (
-          <NavLink className="nav-account" to="/login"><Icon name="account" /><span>Account</span></NavLink>
+          <NavLink className={pathname === '/register' ? 'nav-account active' : 'nav-account'} to="/login">
+            <Icon name="account" /><span>Account</span>
+          </NavLink>
         )}
       </nav>
     </aside>

@@ -319,6 +319,7 @@ main { padding-block: 2rem 4rem; }
 
 @media (max-width: 580px) {
   .library-shell { display: block; }
+  .library-body { min-height: 100dvh; }
   .sidebar { position: fixed; inset: auto 0 0; z-index: 1; height: auto; padding: 0.25rem 0.4rem max(0.25rem, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--border); }
   .brand-mark { display: none; }
   .side-nav { flex-direction: row; margin: 0; gap: 0.2rem; }
